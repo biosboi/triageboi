@@ -464,6 +464,36 @@ format_presenter: FormatPresenter = FormatPresenter()
 
 
 # ---------------------------- #
+# File Data Primary Class
+#
+# This class represents the
+# primary data structure for
+# individual file analysis.
+# ---------------------------- #
+@dataclass(frozen=False, kw_only=True, slots=True)
+class FileData:
+    """
+    Represents individual file analysis which contains
+    format specific metadata and base file information
+    """
+
+    format_details: FormatMetadata | None = None
+    hashes: dict[str, str]
+    path: Path
+    size: int
+    type: str = "Unknown"
+    type_description: str = "Unknown"
+    vt_result: dict[str, Any] | None = None
+
+    @property
+    def name(self) -> str:
+        """
+        Return the name of the file
+        """
+        return self.path.name
+
+
+# ---------------------------- #
 # Report Renderers
 #
 # These classes are responsible
@@ -621,36 +651,6 @@ class TriageReporter:
         """
         content: str = self.renderer.render(files, verbose=verbose)
         self.sink.write(content)
-
-
-# ---------------------------- #
-# File Data Primary Class
-#
-# This class represents the
-# primary data structure for
-# individual file analysis.
-# ---------------------------- #
-@dataclass(frozen=False, kw_only=True, slots=True)
-class FileData:
-    """
-    Represents individual file analysis which contains
-    format specific metadata and base file information
-    """
-
-    format_details: FormatMetadata | None = None
-    hashes: dict[str, str]
-    path: Path
-    size: int
-    type: str = "Unknown"
-    type_description: str = "Unknown"
-    vt_result: dict[str, Any] | None = None
-
-    @property
-    def name(self) -> str:
-        """
-        Return the name of the file
-        """
-        return self.path.name
 
 
 # ---------------------------- #
@@ -1431,13 +1431,10 @@ def default_report_name(prefix: str, ext: str) -> Path:
     return Path(f"{prefix}_{ts}.{ext}")
 
 
-DEFAULT_FACTORY: FileDataFactory = create_default_factory()
-
-
 def generate_file_data(
     file: Path,
     verbose: bool = False,
-    factory: FileDataFactory = None,
+    factory: FileDataFactory | None = None,
 ) -> FileData | None:
     """
     Take individual file and extract information
