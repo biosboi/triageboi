@@ -1468,7 +1468,7 @@ def parse_paths(path: Path, recurse: bool) -> list[Path]:
                 if sub_path.name.startswith(("triageboi_report", "triageboi_json")):
                     # Skip previously generated reports
                     continue
-                elif sub_path.is_dir(follow_symlinks=False):
+                elif sub_path.is_dir() and not sub_path.is_symlink():
                     # File is directory
                     if recurse:
                         working_triage_list.extend(
